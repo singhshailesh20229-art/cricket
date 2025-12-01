@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Schedule</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .schedule-card {
+            background: #0f172a;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px #1e90ff40;
+        }
+
+        .match-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .match-info {
+            margin-top: 8px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .view-btn {
+            background: #1e90ff;
+            border: none;
+            padding: 8px 14px;
+            margin-top: 12px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .view-btn:hover {
+            background: #0d6efd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h2>🏏 Match Schedule</h2>
+        <nav>
+            <a href="index.html">Live</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="rankings.html">Rankings</a>
+            <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+        </nav>
+    </div>
+
+    <div class="container">
+        <h1>Upcoming & Recent Matches</h1>
+        <div id="schedule"></div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <script>
+        const API_KEY = "44bd24fd-dbc4-4454-955c-aaf625eac13d";
+        const API_URL = `https://api.cricapi.com/v1/matches?apikey=${API_KEY}`;
+
+        async function loadSchedule() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                const list = data.data || [];
+
+                let html = "";
+
+                list.forEach(match => {
+                    const id = match.id;
+
+                    html += `
+                        <div class="schedule-card">
+                            <div class="match-title">${match.name}</div>
+
+                            <div class="match-info">
+                                <p><b>Teams:</b> ${match.teams ? match.teams.join(" vs ") : ""}</p>
+                                <p><b>Match Type:</b> ${match.matchType || "-"}</p>
+                                <p><b>Date:</b> ${match.date}</p>
+                                <p><b>Venue:</b> ${match.venue}</p>
+                                <p><b>Status:</b> ${match.status}</p>
+                            </div>
+
+                            <button class="view-btn" onclick="viewMatch('${id}')">
+                                View Match Details
+                            </button>
+                        </div>
+                    `;
+                });
+
+                document.getElementById("schedule").innerHTML = html;
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function viewMatch(id) {
+            window.location.href = `scorecard.html?matchId=${id}`;
+        }
+
+        loadSchedule();
+    </script>
+</body>
+</html>

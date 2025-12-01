@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overs Timeline</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .timeline-box {
+            background: #0f172a;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px #1e90ff40;
+            margin-bottom: 20px;
+        }
+
+        .over-head {
+            font-size: 20px;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 15px;
+        }
+
+        .balls-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ball {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 17px;
+            color: white;
+        }
+
+        .zero { background: #1e293b; }
+        .one { background: #0ea5e9; }
+        .two { background: #2563eb; }
+        .four { background: #22c55e; }
+        .six { background: #16a34a; }
+        .wide { background: #eab308; color: black; }
+        .noball { background: #f97316; }
+        .wicket { background: #ef4444; }
+        .lb { background: #a855f7; }
+        .bye { background: #8b5cf6; }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>🏏 Overs Timeline</h2>
+        <nav>
+            <a href="index.html">Live</a>
+            <a href="scorecard.html">Scorecard</a>
+            <a href="commentary.html">Commentary</a>
+            <a href="timeline.html">Timeline</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="rankings.html">Rankings</a>
+            <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+        </nav>
+    </div>
+
+    <div class="container">
+        <h1 id="match-title">Loading...</h1>
+
+        <div id="timeline"></div>
+
+        <p style="text-align:center;color:#94a3b8;margin-top:10px;">
+            Auto refresh: Every 25 seconds
+        </p>
+    </div>
+
+    <script src="script.js"></script>
+
+    <script>
+        const API_KEY = "44bd24fd-dbc4-4454-955c-aaf625eac13d";
+
+        // GET MATCH ID FROM URL
+        const params = new URLSearchParams(window.location.search);
+        const matchId = params.get("matchId");
+
+        if (!matchId) {
+            document.getElementById("timeline").innerHTML =
+                "<p style='color:red;'>❌ Match ID missing!</p>";
+        }
+
+        const API_URL = `https://api.cricapi.com/v1/match_commentary?apikey=${API_KEY}&id=${matchId}`;
+
+        function getBallClass(event) {
+            if (!event) return "zero";
+
+            const e = event.toLowerCase();
+
+            if (e.includes("four")) return "four";
+            if (e.includes("six")) return "six";
+            if (e.includes("wicket")) return "wicket";
+            if (e.includes("no ball")) return "noball";
+            if (e.includes("wide")) return "wide";
+            if (e.includes("bye")) return "bye";
+            if (e.includes("leg bye")) return "lb";
+
+            if (e.includes("1")) return "one";
+            if (e.includes("2")) return "two";
+            if (e.includes("0")) return "zero";
+
+            return "zero";
+        }
+
+        async function loadTimeline() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+
+                const match = data.data;
+
+                if (!match) {
+                    document.getElementById("timeline").innerHTML =
+                        "<p>No timeline available.</p>";
+                    return;
+                }
+
+                document.getElementById("match-title").innerText =
+                    `${match.teamInfo[0].name} vs ${match.teamInfo[1].name}`;
+
+                const container = document.getElementById("timeline");
+                container.innerHTML = "";
+
+                match.commentary.forEach(over => {
+                    let html = `
+                        <div class="timeline-box">
+                            <div class="over-head">Over ${over.over}</div>
+                            <div class="balls-row">
+                    `;
+
+                    over.balls.forEach(ball => {
+                        let cls = getBallClass(ball.event);
+                        let show = ball.event.includes("Wicket") ? "W" :
+                                   ball.event.includes("four") ? "4" :
+                                   ball.event.includes("six") ? "6" :
+                                   ball.event.includes("wide") ? "Wd" :
+                                   ball.event.includes("no ball") ? "Nb" :
+                                   ball.event.includes("1") ? "1" :
+                                   ball.event.includes("2") ? "2" :
+                                   ball.event.includes("0") ? "0" :
+                                   ball.event.substring(0, 1);
+
+                        html += `
+                            <div class="ball ${cls}">
+                                ${show}
+                            </div>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+
+                    container.innerHTML += html;
+                });
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById("timeline").innerHTML =
+                    "<p style='color:red;'>Error loading timeline</p>";
+            }
+        }
+
+        loadTimeline();
+        setInterval(loadTimeline, 25000);
+    </script>
+
+</body>
+</html>

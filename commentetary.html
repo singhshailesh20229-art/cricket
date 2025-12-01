@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Commentary</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .commentary-box {
+            background: #0f172a;
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 0 20px #1e90ff40;
+            margin-bottom: 25px;
+        }
+
+        .over-title {
+            background: #1e293b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin: 12px 0;
+            font-size: 17px;
+            color: #38bdf8;
+        }
+
+        .comment-row {
+            padding: 10px 8px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .ball-number {
+            font-weight: bold;
+            color: #4ade80;
+        }
+
+        .event {
+            color: #f97316;
+            font-weight: 600;
+        }
+
+        .com-text {
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .refresh-time {
+            text-align: center;
+            margin-top: 10px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>🏏 Live Commentary</h2>
+        <nav>
+            <a href="index.html">Live</a>
+            <a href="scorecard.html">Scorecard</a>
+            <a href="commentary.html">Commentary</a>
+            <a href="timeline.html">Timeline</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="rankings.html">Rankings</a>
+            <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+        </nav>
+    </div>
+
+    
+    <div class="container">
+        <h1 id="match-title">Loading...</h1>
+
+        <div id="commentary"></div>
+
+        <p class="refresh-time">Auto refresh: every 20 seconds</p>
+    </div>
+
+
+    <script src="script.js"></script>
+
+    <script>
+        const API_KEY = "44bd24fd-dbc4-4454-955c-aaf625eac13d";
+
+        // GET MATCH ID FROM URL
+        const params = new URLSearchParams(window.location.search);
+        const matchId = params.get("matchId");
+
+        if (!matchId) {
+            document.getElementById("commentary").innerHTML =
+                "<p style='color:red;'>❌ Match ID missing!</p>";
+        }
+
+        const API_URL = `https://api.cricapi.com/v1/match_commentary?apikey=${API_KEY}&id=${matchId}`;
+
+        async function loadCommentary() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+
+                const match = data.data;
+
+                if (!match) {
+                    document.getElementById("commentary").innerHTML =
+                        "<p>No commentary available.</p>";
+                    return;
+                }
+
+                document.getElementById("match-title").innerText =
+                    `${match.teamInfo[0].name} vs ${match.teamInfo[1].name}`;
+
+                const comBox = document.getElementById("commentary");
+                comBox.innerHTML = "";
+
+                match.commentary.forEach(over => {
+                    let overHTML = `
+                        <div class="commentary-box">
+                            <div class="over-title">Over ${over.over}</div>
+                    `;
+
+                    over.balls.forEach(ball => {
+                        overHTML += `
+                            <div class="comment-row">
+                                <span class="ball-number">${ball.ball}</span>
+                                <span class="event">• ${ball.event || ""}</span>
+
+                                <div class="com-text">${ball.text}</div>
+                            </div>
+                        `;
+                    });
+
+                    overHTML += "</div>";
+
+                    comBox.innerHTML += overHTML;
+                });
+
+            } catch (err) {
+                document.getElementById("commentary").innerHTML =
+                    "<p style='color:red;'>Error loading commentary.</p>";
+                console.error(err);
+            }
+        }
+
+        loadCommentary();
+
+        // AUTO REFRESH EVERY 20 SECONDS
+        setInterval(loadCommentary, 20000);
+    </script>
+
+</body>
+</html>

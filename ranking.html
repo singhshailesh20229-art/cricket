@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Rankings</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .rank-btns {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .rank-btns button {
+            padding: 8px 16px;
+            border: none;
+            background: #1e90ff;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .rank-btns button:hover {
+            background: #0d6efd;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 10px;
+            background: #0f172a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #1e293b;
+            text-align: left;
+        }
+
+        th {
+            background: #1e293b;
+        }
+
+        tr:hover {
+            background: #1e293b50;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h2>🏏 Team Rankings</h2>
+        <nav>
+            <a href="index.html">Live</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="rankings.html">Rankings</a>
+            <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+        </nav>
+    </div>
+
+    <div class="container">
+
+        <h1>ICC Team Rankings</h1>
+
+        <div class="rank-btns">
+            <button onclick="loadRank('odi')">ODI</button>
+            <button onclick="loadRank('t20')">T20</button>
+            <button onclick="loadRank('test')">Test</button>
+        </div>
+
+        <div id="rank-table"></div>
+    </div>
+
+
+    <script src="script.js"></script>
+
+    <script>
+        const API_KEY = "44bd24fd-dbc4-4454-955c-aaf625eac13d";
+
+        function loadRank(type) {
+            const API_URL = `https://api.cricapi.com/v1/rankings?apikey=${API_KEY}&category=men&type=${type}`;
+
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    const list = data.data || [];
+
+                    let html = `
+                        <table>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Team</th>
+                                <th>Points</th>
+                                <th>Rating</th>
+                                <th>Matches</th>
+                            </tr>
+                    `;
+
+                    list.forEach(team => {
+                        html += `
+                            <tr>
+                                <td>${team.rank}</td>
+                                <td>${team.team}</td>
+                                <td>${team.points}</td>
+                                <td>${team.rating}</td>
+                                <td>${team.matches}</td>
+                            </tr>
+                        `;
+                    });
+
+                    html += `</table>`;
+
+                    document.getElementById("rank-table").innerHTML = html;
+                });
+        }
+
+        loadRank("odi"); // default
+    </script>
+
+</body>
+</html>
